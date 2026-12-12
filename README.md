@@ -1,21 +1,34 @@
 # FrameCraft
 
-로그인 없이 이미지와 한글 문구를 합성하는 T03 편집기. React, TypeScript, Vite, Canvas, Zod, IndexedDB.
+로그인 없이 이미지와 문구를 합성하여 SNS 카드 및 스토리를 제작하는 클라이언트 편집기 (T03).
 
-## 실행
+## 주요 기능
+- PNG/JPEG 업로드, 파일 시그니처·MIME·크기 검증 및 Canvas 재인코딩
+- 한글 문구, 위치·크기·색상 조절, 자동 줄바꿈 및 이모지 처리
+- 1:1 (1080×1080), 4:5 (1080×1350), 9:16 (1080×1920) 실시간 미리보기 및 동일 Canvas PNG 출력
+- IndexedDB 템플릿 생성·조회·수정·삭제, JSON 내보내기·복원
+- 저장 및 복원 전 스키마와 실제 렌더링 검증
 
-```sh
+## 기술 스택
+React · TypeScript · Vite · Canvas API · Zod · IndexedDB · Playwright · GitHub Actions · Vercel
+
+## 로컬 실행
+```bash
 npm install
 npm run dev
 npm run build
 npx playwright install chromium
 npm test
-```
+````
 
-## 기능
-PNG/JPEG 입력 검증 및 재인코딩, 문구 위치/크기/색상, 1:1·4:5·9:16, 동일 Canvas PNG 다운로드, 템플릿 CRUD, JSON 복원. 이미지는 브라우저 안에서 처리합니다. 템플릿은 같은 브라우저/오리진에서 유지되며 브라우저 데이터 삭제 시 사라집니다. 기본 배경은 코드로 생성한 원본 그래픽입니다. 외부 이미지 사용 시 권한을 직접 확인하세요.
+## 보안 설계
+이미지는 브라우저에서 처리하며 외부 이미지 URL은 허용하지 않는다. 원본 GPS/EXIF 정보는 Canvas 재인코딩으로 제거한다. 잘못된 파일이나 JSON은 저장 전에 거부한다. UUID로 템플릿을 식별하고 IndexedDB 트랜잭션을 사용한다. CSP 및 보안 헤더는 vercel.json에 정의한다. 템플릿은 동일 브라우저 및 오리진에서만 유지되며 브라우저 저장소 삭제 시 사라질 수 있다.
 
-## 검증
-[검사 계획](docs/TEST_REPORT.md). 실제 테스트 결과, 결함 전후 증거, 완성 이미지 3개 및 공개 배포 검증은 별도 확인이 필요합니다. 미실행 항목은 통과로 기록하지 않습니다.
+## 검증 결과
+사용자 수동 검사: 극단 입력 12건 PASS 보고, BUG-001 수정 전 저장 성공(FAIL) → 수정 후 동일 입력 저장 거부(PASS), 완성 PNG 3개 해상도 및 메타데이터 검사 완료. Gitleaks Git 이력/소스/dist 검사 no leaks found (수정 전 기준). 자동화 CI와 최종 배포 검증은 별도 확인 필요. 의존성 감사에서 보고된 high severity 취약점은 상세 확인 필요.
 
-Vercel: Vite preset, npm install, npm run build, dist. Production URL은 배포 후 확인.
+- [검사 보고서](docs/TEST_REPORT.md)
+- [이미지 사용 권한](docs/IMAGE_LICENSES.md)
+
+## 배포
+Vercel Vite preset / npm install / npm run build / dist. 공개 URL은 실제 Production 배포 및 시크릿 창 검사 후 기재.
